@@ -1,0 +1,341 @@
+<!DOCTYPE html><html lang="en"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+  <meta charset="UTF-8">
+  <title>🌿 Survive or Thrive? One-Page Simulation</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: sans-serif;
+      background: #f0fdf4;
+      color: #1e293b;
+      margin: 0;
+      padding: 10px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.4rem;
+      margin: 0.4rem 0;
+    }
+
+    .instructions {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 1rem;
+      font-size: 0.95rem;
+      color: #475569;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #d1fae5;
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .flex {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      min-width: 200px;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      margin: 0 0 0.5rem;
+    }
+
+    ul {
+      font-size: 0.85rem;
+      padding-left: 1em;
+      margin: 0;
+    }
+
+    .progress {
+      height: 18px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      margin-top: 5px;
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 100%;
+      text-align: center;
+      color: white;
+      font-size: 0.75rem;
+      line-height: 18px;
+      transition: width 0.4s ease;
+    }
+
+    .sliders {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    .slider {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    label {
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    input[type="range"] {
+      width: 100%;
+    }
+
+    .results, .observation, .reflection {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+
+    textarea {
+      width: 100%;
+      height: 60px;
+      resize: vertical;
+      padding: 6px;
+      font-size: 0.85rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f1f5f9;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 8px 14px;
+      background: #22c55e;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #16a34a;
+    }
+
+    .small {
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    .center {
+      text-align: center;
+      font-weight: bold;
+      margin: 0.5rem 0;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .obs-list {
+      background: #f9fafb;
+      border: 1px solid #e2e8f0;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .sliders {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌿 Survive or Thrive?</h1>
+
+  <div class="instructions">
+    <p>Run 3 simulations by adjusting the sliders and clicking "Run Simulation." After each run, record your observation. Once you've completed all 3, reflect on what determines true evolutionary fitness.</p>
+  </div>
+
+  <div class="center">Simulation <span id="simCounter">1</span> of 3</div>
+
+  <div class="container">
+
+    <div class="flex">
+      <div class="card">
+        <h2>🌲 Redwood</h2>
+        <ul>
+          <li>🌱 Long life</li>
+          <li>🌰 Few seeds</li>
+          <li>🛡️ Fire resistant</li>
+        </ul>
+        <div class="progress">
+          <div class="bar" id="redwoodBar" style="width: 0; background: #2563eb;">0%</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>🌼 Annual Plant</h2>
+        <ul>
+          <li>⚡ Fast life</li>
+          <li>🌾 Many seeds</li>
+          <li>💧 Drought sensitive</li>
+        </ul>
+        <div class="progress">
+          <div class="bar" id="plantBar" style="width: 0; background: #f97316;">0%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sliders">
+      <div class="slider">
+        <label>🔥 Fire: <span id="fireVal">2</span></label>
+        <input type="range" min="0" max="10" value="2" id="fireSlider" oninput="updateLabel('fire')">
+        <div class="small">Redwoods resist fire</div>
+      </div>
+      <div class="slider">
+        <label>💧 Drought: <span id="droughtVal">3</span></label>
+        <input type="range" min="0" max="10" value="3" id="droughtSlider" oninput="updateLabel('drought')">
+        <div class="small">Plants dislike drought</div>
+      </div>
+      <div class="slider">
+        <label>🐇 Herbivores: <span id="herbivoreVal">5</span></label>
+        <input type="range" min="0" max="10" value="5" id="herbivoreSlider" oninput="updateLabel('herbivore')">
+        <div class="small">Herbivores eat plants</div>
+      </div>
+    </div>
+
+    <div class="center">
+      <button onclick="simulate()">🔁 Run Simulation</button>
+    </div>
+
+    <div class="results" id="resultsBox"></div>
+
+    <div class="observation hidden" id="observationSection">
+      <label>📝 Observation:</label>
+      <textarea id="observationInput" placeholder="What happened this round?"></textarea>
+      <button onclick="submitObservation()">Submit Observation</button>
+      <div class="submitted" id="observationMsg"></div>
+    </div>
+
+    <div class="reflection hidden" id="reflectionSection">
+      <h3>🧠 Final Reflection</h3>
+      <p>Here are your observations:</p>
+      <div id="observationList" class="obs-list"></div>
+      <label>Your Reflection:</label>
+      <textarea id="reflectionInput" placeholder="Is survival enough? What really matters for evolution?"></textarea>
+      <button onclick="submitReflection()">Submit Reflection</button>
+      <div class="submitted" id="reflectionMsg"></div>
+    </div>
+
+  </div>
+
+  <script>
+    let simCount = 1;
+    let observations = [];
+
+    function updateLabel(id) {
+      const val = document.getElementById(id + 'Slider').value;
+      document.getElementById(id + 'Val').textContent = val;
+    }
+
+    function simulate() {
+      const fire = +document.getElementById("fireSlider").value;
+      const drought = +document.getElementById("droughtSlider").value;
+      const herbivore = +document.getElementById("herbivoreSlider").value;
+
+      let redwood = 100 - (drought * 5 + herbivore * 3);
+      let plant = 100 - (fire * 6 + drought * 5);
+
+      redwood = Math.max(0, redwood);
+      plant = Math.max(0, plant);
+
+      const total = redwood + plant;
+      const redwoodPct = Math.round((redwood / total) * 100);
+      const plantPct = 100 - redwoodPct;
+
+      document.getElementById("redwoodBar").style.width = redwoodPct + "%";
+      document.getElementById("redwoodBar").textContent = redwoodPct + "%";
+      document.getElementById("plantBar").style.width = plantPct + "%";
+      document.getElementById("plantBar").textContent = plantPct + "%";
+
+      document.getElementById("resultsBox").innerHTML = `
+        🌲 Redwood: <strong>${redwoodPct}%</strong> &nbsp; | &nbsp;
+        🌼 Plant: <strong>${plantPct}%</strong> &nbsp; → 
+        More Fit: <strong>${redwoodPct > plantPct ? "Redwood" : "Plant"}</strong>
+      `;
+
+      document.getElementById("observationSection").classList.remove("hidden");
+    }
+
+    function submitObservation() {
+      const input = document.getElementById("observationInput").value.trim();
+      const msg = document.getElementById("observationMsg");
+
+      if (input.length < 10) {
+        msg.textContent = "Please write more detail.";
+        msg.style.color = "red";
+        return;
+      }
+
+      observations.push(input);
+      msg.textContent = `✓ Observation ${simCount} saved`;
+      msg.style.color = "green";
+
+      if (simCount < 3) {
+        simCount++;
+        document.getElementById("simCounter").textContent = simCount;
+        resetForNextSim();
+      } else {
+        showFinalReflection();
+      }
+    }
+
+    function resetForNextSim() {
+      document.getElementById("observationInput").value = "";
+      document.getElementById("observationMsg").textContent = "";
+      document.getElementById("resultsBox").textContent = "";
+      document.getElementById("redwoodBar").style.width = "0%";
+      document.getElementById("redwoodBar").textContent = "0%";
+      document.getElementById("plantBar").style.width = "0%";
+      document.getElementById("plantBar").textContent = "0%";
+      document.getElementById("observationSection").classList.add("hidden");
+    }
+
+    function showFinalReflection() {
+      const list = document.getElementById("observationList");
+      list.innerHTML = observations.map((obs, i) => `<p><strong>Observation ${i + 1}:</strong> ${obs}</p>`).join("");
+      document.getElementById("reflectionSection").classList.remove("hidden");
+      document.getElementById("observationSection").classList.add("hidden");
+    }
+
+    function submitReflection() {
+      const input = document.getElementById("reflectionInput").value.trim();
+      const msg = document.getElementById("reflectionMsg");
+
+      if (input.length < 10) {
+        msg.textContent = "Be more detailed in your reflection.";
+        msg.style.color = "red";
+      } else {
+        msg.textContent = "✅ Reflection submitted!";
+        msg.style.color = "green";
+      }
+    }
+  </script>
+
+
+
+</body></html>
